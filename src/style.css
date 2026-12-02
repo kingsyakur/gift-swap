@@ -5,6 +5,8 @@
 }
 *, *::before, *::after { box-sizing: border-box }
 body, h1, h2, h3, p { margin: 0 }
+html:has(body > :is(#nl-badge-frame, #nl-hud-frame)) { overflow: hidden }
+body:has(> :is(#nl-badge-frame, #nl-hud-frame)) { height: max(0px, calc(100dvh - 94px)); overflow: auto }
 a { text-decoration: none; color: inherit }
 button, input, textarea { font: inherit }
 button, summary { cursor: pointer }
@@ -82,8 +84,8 @@ textarea { display: block; resize: vertical; min-height: 66px }
 .how div { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .81rem }
 .how span, .seat-icon { flex: none; display: inline-grid; place-items: center; border-radius: 8px; background: #d4e9d7; color: #285341; width: 26px; height: 26px; font-weight: 850 }
 .how b { color: var(--dark) }
-footer { display: flex; justify-content: space-between; align-items: start; gap: 13px; margin: 24px 0 0; padding: 13px 0 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; line-height: 1.52 }
-footer details { max-width: 415px; text-align: right }
+footer { display: flex; align-items: start; gap: 24px; margin: 24px 0 0; padding: 13px 0 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; line-height: 1.52 }
+footer details { max-width: 415px }
 footer summary { font-weight: 800; color: #305442 }
 footer p { margin-top: 6px }
 .notice { background: #fff2cf; border: 1px solid #e1d09d; padding: 9px 12px; border-radius: 8px; color: #624e32; margin: 12px 0; font-size: .84rem; line-height: 1.45; overflow-wrap: anywhere }
@@ -186,7 +188,6 @@ dialog::backdrop { background: #152e2580 }
   .room-heading { align-items: start }
   .game-grid .side-stack { grid-template-columns: minmax(0, 1fr) }
   footer { display: grid; gap: 6px }
-  footer details { text-align: left }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important }

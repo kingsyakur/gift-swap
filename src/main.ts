@@ -25,7 +25,28 @@ let pendingCard: Promise<Blob | null> | undefined
 function swapScreen(showRoom: boolean) {
   el('home').hidden = showRoom
   el('room').hidden = !showRoom
+  document.body.scrollTop = 0
   window.scrollTo({ top: 0, behavior: 'instant' })
+}
+
+const seatKey = (code: string) => `gift-swap:seat:${code}`
+function savedSeat(code: string) {
+  try {
+    const token = sessionStorage.getItem(seatKey(code))
+    if (token && /^[a-f0-9-]{36}$/.test(token)) return token
+  } catch {}
+}
+function saveSeat(code: string, token?: string) {
+  try {
+    if (token) sessionStorage.setItem(seatKey(code), token)
+    else sessionStorage.removeItem(seatKey(code))
+  } catch {}
+}
+function setRoomURL(code?: string) {
+  const url = new URL(location.href)
+  if (code) url.searchParams.set('room', code)
+  else url.searchParams.delete('room')
+  if (url.href !== location.href) history.replaceState(history.state, '', url)
 }
 
 function invite(code: string) {
@@ -64,12 +85,16 @@ el<HTMLFormElement>('join-form').onsubmit = event => {
     codeField.focus()
     return
   }
-  enter({ type: join ? 'join' : 'create', name: name.value, code: codeField.value, token: crypto.randomUUID() })
+  const code = codeField.value
+  const token = join ? savedSeat(code) : undefined
+  enter(token
+    ? { type: 'resume', code, token }
+    : { type: join ? 'join' : 'create', name: name.value, code, token: crypto.randomUUID() })
 }
 button('solo').onclick = () => enter({ type: 'solo', name: name.value.trim() || 'Guest', token: crypto.randomUUID() })
 
 function enter(entry: Entry) {
-  note('entry-status', 'Getting your table ready…')
+  note('entry-status', entry.type === 'resume' ? 'Rejoining your table…' : 'Getting your table ready…')
   connect(entry)
 }
 
@@ -88,6 +113,7 @@ function connect(entry: Entry) {
     if (message.type === 'error') {
       if (room && message.code !== 'missing') note('room-status', message.text)
       else {
+        if (entry.type === 'resume' && entry.code && message.code === 'missing') saveSeat(entry.code)
         leave()
         note('entry-status', message.text)
       }
@@ -97,12 +123,20 @@ function connect(entry: Entry) {
     note('entry-status', '')
     note('room-status', '')
     const first = !room
+    if (first) {
+      saveSeat(message.room.code, entry.token)
+      setRoomURL(message.room.code)
+    }
     render(message.room)
     if (first) swapScreen(true)
   }
   active.onclose = event => {
     if (socket !== active) return
     if (!room || event.code === 4001) {
+      if (event.code === 4001) {
+        const code = room?.code ?? entry.code
+        if (code) saveSeat(code)
+      }
       leave()
       note('entry-status', event.code === 4001 ? 'This seat is open in another tab.' : 'Could not reach the table. Try again.')
       return
@@ -171,7 +205,10 @@ el<HTMLFormElement>('gift-form').onsubmit = event => {
 }
 button('start-swap').onclick = () => send({ type: 'start' })
 button('play-again').onclick = () => send({ type: 'reset' })
-button('back').onclick = leave
+button('back').onclick = () => {
+  setRoomURL()
+  leave()
+}
 button('copy-invite').onclick = async () => {
   if (!room) return
   const link = invite(room.code)
@@ -394,4 +431,9 @@ button('show-wall').onclick = async () => {
   } catch {
     note('wall-status', 'The Gift Wall is taking a cocoa break. Try opening it again shortly.')
   }
+}
+
+if (requested && /^[A-Z]{4}$/.test(requested)) {
+  const token = savedSeat(requested)
+  if (token) enter({ type: 'resume', code: requested, token })
 }
