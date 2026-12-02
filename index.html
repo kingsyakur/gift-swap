@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8f1e8">
+  <meta name="description" content="A real-time White Elephant gift swap. Wrap something strange, steal something wonderful, or play with the elves.">
+  <title>Gift Swap — The White Elephant Club</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+  <header><div class="wrap nav">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 14h22v6H5zm2 6h18v9H7zm9-6v15m0-15C4 14 5 4 9 4c4 0 7 10 7 10s3-10 7-10c4 0 5 10-7 10Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Gift Swap</a>
+    <div class="nav-right"><span class="nav-note">EST. AT NETLIFY UNWRAPPED</span><button id="show-wall" class="quiet" type="button">✦ Gift Wall</button></div>
+  </div></header>
+  <main class="wrap">
+    <section id="home">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span>✶</span> THE WHITE ELEPHANT CLUB</p>
+          <h1>Wrap.<br>Steal. <em>Repeat.</em></h1>
+          <p>A live holiday gift swap for people who know the best present is the one someone else just opened.</p>
+          <div class="tags"><span>2–8 players</span><span>No accounts</span><span>Elves on call</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-header"><span>THE MYSTERY PILE</span><span>FIG. 01</span></div>
+          <div class="hero-boxes"><span class="parcel paper-ice hero-left"></span><span class="parcel paper-berry hero-right"></span><span class="parcel paper-gold hero-front"></span><span class="art-spark art-spark-a">✦</span><span class="art-spark art-spark-b">✧</span><span class="art-spark art-spark-c">✦</span><span class="art-spark art-spark-d">✶</span></div>
+          <div class="art-footer"><span>THE GOOD STUFF IS INSIDE.</span><span>↗</span></div>
+        </div>
+      </section>
+      <div class="start-grid">
+        <section class="card party">
+          <p class="eyebrow">01 / THE GROUP EDITION</p><h2>Start a swap</h2>
+          <form id="join-form">
+            <label for="player-name">Your name</label><input id="player-name" required maxlength="22" autocomplete="nickname" placeholder="e.g. Peppermint">
+            <div class="actions"><button id="create" class="primary" value="create">Create room <span aria-hidden="true">↗</span></button><button id="toggle-join" class="quiet" type="button" aria-controls="join-fields" aria-expanded="false">Join with a code</button></div>
+            <div class="join-fields" id="join-fields" hidden><div><label for="room-code">Four-letter code</label><input id="room-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD"></div><button id="join" class="quiet" value="join">Join room →</button></div>
+          </form>
+        </section>
+        <section class="card solocard">
+          <p class="eyebrow">02 / NO FRIENDS NEEDED</p><h2>Swap with the elves</h2>
+          <p class="card-copy">Your seat is saved. Four server-run elves bring gifts, unwrap presents, and steal your favorites.</p>
+          <button id="solo" class="primary amber" type="button">Play solo <span aria-hidden="true">→</span></button>
+        </section>
+      </div>
+      <p id="entry-status" class="notice" role="status" hidden></p>
+      <section class="how card" aria-label="How the swap works">
+        <div><span>1</span><p><b>Wrap it.</b> Bring a real or ridiculous gift.</p></div>
+        <div><span>2</span><p><b>Open or steal.</b> If yours gets stolen, you go again.</p></div>
+        <div><span>3</span><p><b>Freeze it.</b> Three steals and it stays put.</p></div>
+      </section>
+    </section>
+
+    <section id="room" hidden>
+      <div class="room-heading">
+        <div><button id="back" class="back" type="button">← Back to home</button><p id="room-kicker" class="eyebrow"></p><h1 id="room-heading"></h1></div>
+        <div class="invite-token"><div><span>ROOM CODE</span><strong id="badge-code"></strong></div><button id="copy-invite" class="quiet" type="button">Copy invite</button></div>
+      </div>
+      <p id="room-status" class="notice" role="status" hidden></p>
+      <section id="lobby" class="lobby-grid">
+        <section class="card wrap-card">
+          <div class="section-top"><div><p class="eyebrow">FIRST THINGS FIRST</p><h2>Wrap your gift</h2></div><span id="preview" class="parcel paper-holly" aria-hidden="true"><span>✦</span></span></div>
+          <form id="gift-form">
+            <label for="gift-title">Gift title</label><input id="gift-title" maxlength="48" required placeholder="e.g. Pocket-sized snowstorm">
+            <label for="gift-description">A note about it <span>· optional</span></label><textarea id="gift-description" maxlength="140" rows="2" placeholder="What makes it worth stealing?"></textarea>
+            <div class="gift-options"><fieldset><legend>Wrapping paper</legend><div id="papers" class="choices"></div></fieldset><fieldset><legend>Gift charm</legend><div id="charms" class="choices"></div></fieldset></div>
+            <details class="image-option"><summary>Add an optional image link</summary><label for="gift-image">HTTPS image URL</label><input id="gift-image" type="url" maxlength="300" placeholder="https://…"></details>
+            <label class="check-label"><input id="gift-share" type="checkbox"> Feature the gift title and charm on the public Gift Wall</label>
+            <button class="primary" id="wrap-gift">Seal the gift ↗</button>
+          </form>
+        </section>
+        <aside class="card lobby-side">
+          <div class="section-top"><h2>Your table</h2><span id="ready-count" class="pill"></span></div>
+          <ul id="lobby-players" class="players"></ul>
+          <p id="lobby-note" class="card-copy"></p>
+          <button id="start-swap" class="primary" type="button">Shuffle &amp; start →</button>
+          <a id="second-player" class="quiet" target="_blank" rel="noopener">Open second player ↗</a>
+        </aside>
+      </section>
+
+      <section id="play" class="game-grid" hidden>
+        <div class="game-main">
+          <div class="turn-banner"><div><p id="turn-label" class="eyebrow"></p><h2 id="turn-title"></h2><p id="turn-help"></p></div><span id="clock" class="clock"></span><div id="reaction-burst" aria-hidden="true"></div></div>
+          <section class="card board-card">
+            <div class="section-top"><div><p class="eyebrow">01 / TAKE A CHANCE</p><h2>Mystery pile</h2></div><span id="pile-count" class="pill"></span></div>
+            <div id="pile" class="pile"></div>
+            <div class="section-top offered"><div><p class="eyebrow">02 / MAKE IT YOURS</p><h2>Opened gifts</h2></div><span class="pill">3 steals = frozen</span></div>
+            <div id="opened" class="opened"></div>
+          </section>
+        </div>
+        <aside class="side-stack">
+          <section class="card compact"><div class="section-top"><h2>Turn order</h2><span class="pill">Shuffled</span></div><ol id="play-players" class="players"></ol></section>
+          <section class="card compact"><div class="section-top"><h2>Table talk</h2><span class="pill">Live</span></div><div id="reaction-buttons" class="choices" aria-label="Send a reaction" role="group"></div><div id="latest-reaction" class="muted" role="status"></div><ol id="history" class="history"></ol></section>
+        </aside>
+      </section>
+
+      <section id="result" class="result-grid" hidden>
+        <section class="card result-card"><p class="eyebrow">SWAP COMPLETE</p><h2>The final haul</h2><p class="card-copy">The pile is empty. Here’s who took home what.</p><div id="result-gifts" class="opened"></div></section>
+        <aside class="card result-side"><p class="eyebrow">KEEP THE RECEIPT</p><h2>Your swap card</h2><div id="share-preview"></div><div class="actions"><button id="download" class="primary">Download card ↓</button><button id="share" class="quiet">Share result ↗</button></div><button id="play-again" type="button" class="back">↻ Wrap a new gift</button></aside>
+      </section>
+    </section>
+    <footer><details><summary>✦ Powered by Netlify Server</summary><p>Netlify Server runs the table, shuffles turns, and plays the elves. WebSockets carry every unwrap, steal, reaction, and reconnect. Netlify Blobs saves public Gift Wall stats after the server goes idle.</p></details><span><b>Gift Swap</b> · Made for Netlify Unwrapped</span></footer>
+  </main>
+  <dialog id="wall"><div class="section-top"><div><p class="eyebrow">THE MOST WANTED GIFTS</p><h2>Gift Wall</h2></div><form method="dialog"><button class="quiet" aria-label="Close Gift Wall">✕</button></form></div><p class="notice" id="wall-status" role="status"></p><div id="wall-stats" class="wall-stats"></div><ol id="wall-gifts" class="history"></ol></dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

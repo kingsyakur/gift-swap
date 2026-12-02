@@ -1,0 +1,15 @@
+{
+  "name": "gift-swap",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/game.test.mjs"
+  },
+  "dependencies": { "@netlify/blobs": "^11.1.12", "@netlify/server": "^0.1.6" },
+  "devDependencies": { "@types/node": "^24", "typescript": "^5.9", "vite": "^7" }
+}
